@@ -37,6 +37,8 @@ spring:
       value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
       properties:
         spring.json.add.type.headers: false
+        # Don't stall the listener for the 60 s default if Kafka is unreachable.
+        max.block.ms: 2000
 
 eureka:
   client:

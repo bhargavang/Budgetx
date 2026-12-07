@@ -8,10 +8,17 @@ spring:
     redis:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
+      # Fail fast when Redis is slow or gone; the rate limiter then lets requests through.
+      timeout: 1s
+      connect-timeout: 1s
   cloud:
     gateway:
       server:
         webflux:
+          # Don't hold a request open forever on a slow service (nginx in front gives up at 60 s).
+          httpclient:
+            connect-timeout: 3000
+            response-timeout: 55s
           globalcors:
             cors-configurations:
               '[/**]':

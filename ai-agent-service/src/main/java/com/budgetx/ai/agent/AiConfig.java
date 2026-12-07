@@ -22,10 +22,12 @@ public class AiConfig {
             return new DisabledAiPlanner();
         }
         log.info("AI guidance enabled with model {}", model);
+        // Give up well inside the 60 s that nginx and the gateway allow, so a slow or overloaded API falls
+        // back to rules-only guidance instead of the user seeing a timeout error.
         return new AnthropicAiPlanner(AnthropicOkHttpClient.builder()
                 .apiKey(apiKey)
-                .timeout(Duration.ofSeconds(90))
-                .maxRetries(1)
+                .timeout(Duration.ofSeconds(40))
+                .maxRetries(0)
                 .build(), model);
     }
 }
