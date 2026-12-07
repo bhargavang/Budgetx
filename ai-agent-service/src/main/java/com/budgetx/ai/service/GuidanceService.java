@@ -31,10 +31,10 @@ import com.budgetx.ai.rules.DefaultAllocator;
 import com.budgetx.ai.rules.FinancialRuleEngine;
 import com.budgetx.ai.rules.RuleOutcome;
 import com.budgetx.ai.rules.Share;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 import lombok.extern.slf4j.Slf4j;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 /** Rules first, then (optionally) AI within the rules' limits, then a final safety check on what the AI said. */
 @Slf4j
@@ -154,7 +154,7 @@ public class GuidanceService {
                 .orElseThrow(() -> new ResourceNotFoundException("No guidance yet"));
         try {
             return withId(objectMapper.readValue(record.getPayload(), GuidanceResponse.class), record.getId());
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException("Stored guidance is unreadable", e);
         }
     }
@@ -182,7 +182,7 @@ public class GuidanceService {
     private String toJson(GuidanceResponse r) {
         try {
             return objectMapper.writeValueAsString(r);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException(e);
         }
     }

@@ -1,5 +1,6 @@
 # Production override used by deploy/oracle-setup.sh.
-# Only the API gateway is reachable from outside; everything else listens on 127.0.0.1
+# Only the web app's nginx is reachable from outside, on port 8080: it serves the app and proxies the API,
+# health and Swagger to the gateway. Everything else listens on 127.0.0.1 or isn't published at all
 # (Docker-published ports bypass the host's iptables INPUT rules, so this matters).
 services:
   mysql:
@@ -25,7 +26,12 @@ services:
   config-server:
     restart: unless-stopped
   api-gateway:
+    # Not published: only nginx reaches it, so the X-Real-IP it rate-limits by can't be forged.
+    ports: !reset []
     restart: unless-stopped
+  frontend:
+    ports: !override
+      - "8080:80"
   user-service:
     restart: unless-stopped
   emi-service:

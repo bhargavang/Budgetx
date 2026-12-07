@@ -39,7 +39,8 @@ gateway as soon as it registers with Eureka.
 
 ## Prerequisites
 
-JDK 17+, Maven 3.9+, Docker with Compose v2. Spring Boot 3.3.0, Spring Cloud 2023.0.2.
+JDK 17+, Maven 3.9+, Docker with Compose v2, Node 20+ for the frontend. Spring Boot 4.1.3,
+Spring Cloud 2025.1.5 (Oakwood), both in open-source support until 2027-07-31.
 
 ## Configuration
 
@@ -121,8 +122,12 @@ access on the first MySQL start. Tables are created by JPA (`ddl-auto: update`).
   strips any client-supplied `X-User-Id` / `X-User-Email`, and forwards the verified identity in
   those headers. Downstream services can trust them.
 - Internal Feign endpoints (`/api/users/{id}/salary`, `/api/users/{id}/profile`,
-  `/api/emis/total`, `/api/expenses/total`) return **403** at the gateway.
-- Requests are rate limited per user (or per IP when anonymous) with Redis: 20/s, burst 40.
+  `/api/emis/total`, `/api/expenses/total`, `/api/budgets/summary`) return **403** at the gateway.
+  Paths containing `;` return **400**, so path parameters can't slip past that check.
+- Requests are rate limited per user (or per real client IP when anonymous, from nginx's `X-Real-IP`) with
+  Redis: 20/s, burst 40.
+- nginx sends security headers and a Content-Security-Policy. In production it is the only public port; the
+  gateway isn't published.
 - Passwords are hashed with BCrypt. DTOs are validated with Jakarta Validation.
 
 ## API (user-service)
@@ -235,9 +240,17 @@ How it stays safe:
 mvn test
 ```
 
-85 tests across the modules: JWT and auth-flow tests in user-service, JWT filter tests in
+96 tests across the modules: JWT and auth-flow tests in user-service, JWT filter tests in
 api-gateway, EMI maths and API tests in emi-service, and API, summary and Kafka-publish tests in
 expense-service, budget maths, API and overspend tests in budget-service, and rule-engine, AI-validator and guidance API tests in ai-agent-service. Integration tests run on H2, so no Docker is needed for `mvn test`.
+
+## Docs
+
+[Product](docs/prd.md) · [Design](docs/design.md) · [Architecture](docs/architecture.md) ·
+[Database](docs/database.md) · [API](docs/api.md) · [Agents](docs/agents.md) · [Plan](docs/plan.md) ·
+[Setup](docs/setup.md) · [Features](docs/features.md) · [Security](docs/security.md) · [MCP](docs/mcp.md) ·
+[Integrations](docs/integrations.md) · [Testing](docs/testing.md) · [Debugging](docs/debugging.md) ·
+[Deploy](deploy/README.md)
 
 ## Disclaimer
 

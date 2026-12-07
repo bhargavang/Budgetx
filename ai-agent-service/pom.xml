@@ -11,16 +11,10 @@
     <artifactId>ai-agent-service</artifactId>
     <name>ai-agent-service</name>
 
-    <properties>
-        <!-- The Anthropic SDK needs newer Jackson and OpenTelemetry than Spring Boot 3.3.0 pins. -->
-        <jackson-bom.version>2.19.4</jackson-bom.version>
-        <opentelemetry.version>1.62.0</opentelemetry.version>
-    </properties>
-
     <dependencies>
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-web</artifactId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -69,7 +63,7 @@
 
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-test</artifactId>
+            <artifactId>spring-boot-starter-webmvc-test</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>

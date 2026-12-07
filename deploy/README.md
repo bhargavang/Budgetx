@@ -56,9 +56,19 @@ $C restart user-service     # restart one service
 $C down                     # stop (data in the mysql volume is kept)
 ```
 
-Only port 8080 (the API gateway) is reachable from the internet. MySQL, Redis, Kafka and Eureka
-listen on 127.0.0.1 only. To look at the Eureka dashboard, tunnel it:
+Only port 8080 is reachable from the internet: the web app's nginx, which proxies `/api`, health and
+Swagger to the gateway. The gateway itself isn't published, and MySQL, Redis, Kafka and Eureka listen on
+127.0.0.1 only. To look at the Eureka dashboard, tunnel it:
 `ssh -i <key> -L 8761:localhost:8761 ubuntu@<PUBLIC_IP>` then open http://localhost:8761.
+
+## Backups
+`deploy/backup.sh` dumps every BudgetX database to `~/budgetx-backups/` and keeps the newest 14.
+Run it nightly from cron on the VM (`crontab -e`):
+```
+30 2 * * * bash $HOME/budgetx/deploy/backup.sh >> $HOME/budgetx-backups/backup.log 2>&1
+```
+The dumps live on the same VM, so also copy them off it (for example to Oracle Object Storage).
+The restore command is at the top of the script.
 
 ## Free demo on Netlify (no backend)
 
