@@ -26,21 +26,21 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 import org.springframework.http.MediaType;
 import org.springframework.kafka.core.KafkaTemplate;
-import org.springframework.kafka.support.serializer.JsonSerializer;
+import org.springframework.kafka.support.serializer.JacksonJsonSerializer;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.budgetx.expense.dto.ExpenseEvent;
 import com.budgetx.expense.kafka.KafkaTopics;
 import com.budgetx.expense.repository.ExpenseRepository;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -65,7 +65,7 @@ class ExpenseControllerIntegrationTest {
     @Autowired
     private ExpenseRepository expenseRepository;
 
-    @MockBean
+    @MockitoBean
     private KafkaTemplate<String, ExpenseEvent> kafkaTemplate;
 
     @BeforeEach
@@ -92,7 +92,7 @@ class ExpenseControllerIntegrationTest {
         assertThat(event.getValue()).isEqualTo(new ExpenseEvent(
                 1L, id, new BigDecimal("1250.50"), "Groceries", LocalDate.of(2026, 10, 3)));
         // Consumers in other services parse this JSON, so dates must be ISO strings.
-        assertThat(new JsonSerializer<ExpenseEvent>()
+        assertThat(new JacksonJsonSerializer<ExpenseEvent>()
                 .serialize(KafkaTopics.EXPENSE_LOGGED, event.getValue()))
                 .asString().contains("\"expenseDate\":\"2026-10-03\"");
     }

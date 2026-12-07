@@ -11,14 +11,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.budgetx.user.repository.UserRepository;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -60,7 +60,7 @@ class AuthFlowIntegrationTest {
                 .andExpect(jsonPath("$.user.passwordHash").doesNotExist());
 
         JsonNode login = login("asha@example.com", "s3cure-pass");
-        String access = login.get("accessToken").asText();
+        String access = login.get("accessToken").asString();
 
         mvc.perform(get("/api/users/me").header("Authorization", "Bearer " + access))
                 .andExpect(status().isOk())
@@ -84,7 +84,7 @@ class AuthFlowIntegrationTest {
     @Test
     void refreshTokenCannotBeUsedAsAccessTokenButCanRefresh() throws Exception {
         register();
-        String refresh = login("asha@example.com", "s3cure-pass").get("refreshToken").asText();
+        String refresh = login("asha@example.com", "s3cure-pass").get("refreshToken").asString();
 
         mvc.perform(get("/api/users/me").header("Authorization", "Bearer " + refresh))
                 .andExpect(status().isUnauthorized());
