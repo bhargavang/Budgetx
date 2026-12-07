@@ -27,3 +27,5 @@
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"
+    # Same policy as frontend/nginx.conf; the script hash is the theme snippet inline in index.html.
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'sha256-DFwiTiJfqVStmJp2XADyolfVFtsvGBkmr/VWNBRlKgU='; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"

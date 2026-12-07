@@ -6,8 +6,8 @@
 # Safe to re-run: it pulls the latest code, rebuilds and restarts. An existing .env is kept.
 # What it does: installs Docker, adds swap on small VMs, writes .env with random secrets,
 # builds the jars inside a Maven container, starts the stack, and opens port 8080 in the
-# VM firewall. Only the API gateway (8080) is published; MySQL, Redis, Kafka and Eureka
-# are bound to 127.0.0.1 (see deploy/docker-compose.prod.yml).
+# VM firewall. Only the web app's nginx (8080) is published; it proxies the API to the gateway.
+# MySQL, Redis, Kafka and Eureka are bound to 127.0.0.1 (see deploy/docker-compose.prod.yml).
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
