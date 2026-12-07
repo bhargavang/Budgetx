@@ -46,6 +46,12 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         String path = exchange.getRequest().getURI().getPath();
 
+        // Spring MVC ignores path parameters (";x=1") when matching, so "/api/emis/total;x=1" would miss the
+        // internal-path check below yet still reach the internal endpoint. BudgetX never uses them.
+        if (path.indexOf(';') >= 0) {
+            return reject(exchange, HttpStatus.BAD_REQUEST);
+        }
+
         if (matchesAny(path, properties.internalPaths())) {
             return reject(exchange, HttpStatus.FORBIDDEN);
         }

@@ -87,6 +87,17 @@ class JwtAuthenticationFilterTest {
         assertThat(forwarded.get()).isNull();
     }
 
+    @Test
+    void pathParameterCannotSneakPastInternalPathBlock() {
+        var exchange = MockServerWebExchange.from(MockServerHttpRequest.get("/api/users/7/salary;x=1")
+                .header("Authorization", "Bearer " + token("access")));
+
+        filter.filter(exchange, chain).block();
+
+        assertThat(exchange.getResponse().getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(forwarded.get()).isNull();
+    }
+
     private String token(String type) {
         Instant now = Instant.now();
         return Jwts.builder()
