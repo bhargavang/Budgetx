@@ -11,10 +11,11 @@
   --muted: #6f6c64;
   --border: #e6e2d6;
   --border-strong: #d6d1c2;
-  --primary: #c15f3c;
-  --primary-hover: #ad5333;
+  /* One shade deeper than the original #c15f3c so primary text and white-on-primary labels meet WCAG AA (4.5:1). */
+  --primary: #ad5333;
+  --primary-hover: #9a4a2d;
   --primary-ink: #ffffff;
-  --primary-soft: #f6e5db;
+  --primary-soft: #faf0eb;
   --accent: #5e8f8a;
   --accent-soft: #dfecea;
   --good: #2e7d4f;
