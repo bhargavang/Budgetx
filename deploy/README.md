@@ -61,6 +61,15 @@ Swagger to the gateway. The gateway itself isn't published, and MySQL, Redis, Ka
 127.0.0.1 only. To look at the Eureka dashboard, tunnel it:
 `ssh -i <key> -L 8761:localhost:8761 ubuntu@<PUBLIC_IP>` then open http://localhost:8761.
 
+## Backups
+`deploy/backup.sh` dumps every BudgetX database to `~/budgetx-backups/` and keeps the newest 14.
+Run it nightly from cron on the VM (`crontab -e`):
+```
+30 2 * * * bash $HOME/budgetx/deploy/backup.sh >> $HOME/budgetx-backups/backup.log 2>&1
+```
+The dumps live on the same VM, so also copy them off it (for example to Oracle Object Storage).
+The restore command is at the top of the script.
+
 ## Free demo on Netlify (no backend)
 
 The web app can run as a static demo with sample data: a pretend backend inside the browser answers
